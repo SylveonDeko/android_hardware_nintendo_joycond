@@ -56,7 +56,7 @@ cc_binary {
         "libcutils",
         "liblog",
         "libutils",
-        "libevdev",
+        "libevdev-c",
         "libnl",
         "android.hardware.nintendo.joycond-V1-ndk",
     ],
