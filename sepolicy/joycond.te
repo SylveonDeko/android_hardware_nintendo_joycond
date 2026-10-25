@@ -15,9 +15,7 @@ add_service(joycond, joycon_service)
 binder_call(joycond, servicemanager)
 
 # Access to JoyCons
-r_dir_file(joycond, sysfs_hid)
 r_dir_file(joycond, sysfs_uhid)
-allow joycond sysfs_hid:file rw_file_perms;
 
 # TMP - Access to JoyCons - before LMK labels it
 r_dir_file(joycond, sysfs)
