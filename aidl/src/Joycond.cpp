@@ -23,6 +23,7 @@ Joycond::Joycond() {
     mMapping.combined = GetBoolProperty(PROP_COMBINED, true);
     mMapping.analog = GetBoolProperty(PROP_ANALOG, true);
     mMapping.rsmouse = GetBoolProperty(PROP_RSMOUSE, true);
+    mMapping.pairing_mode = false;
 
     // ensure props set for first run
     SetProperty(PROP_COMBINED, mMapping.combined ? "1" : "0");
@@ -146,6 +147,33 @@ Joycond::~Joycond() {
 ::ndk::ScopedAStatus Joycond::getRsmouse(bool *_aidl_return) {
     pthread_mutex_lock(&mapLock);
     *_aidl_return = mMapping.rsmouse;
+    pthread_mutex_unlock(&mapLock);
+
+    return ScopedAStatus::ok();
+}
+
+::ndk::ScopedAStatus Joycond::setPairingMode(bool enabled) {
+    pthread_mutex_lock(&mapLock);
+    mMapping.pairing_mode = enabled;
+    pthread_mutex_unlock(&mapLock);
+    ALOGI("Pairing mode %s", enabled ? "on" : "off");
+
+    return ScopedAStatus::ok();
+}
+
+::ndk::ScopedAStatus
+Joycond::getControllers(std::vector<ControllerInfo> *_aidl_return) {
+    pthread_mutex_lock(&mapLock);
+    for (auto &c : mMapping.controllers) {
+        ControllerInfo info;
+        info.mac = c.mac;
+        info.model = c.model;
+        info.player = c.player;
+        info.serial = c.serial;
+        info.connected = c.connected;
+        info.partnerMac = c.partner;
+        _aidl_return->push_back(info);
+    }
     pthread_mutex_unlock(&mapLock);
 
     return ScopedAStatus::ok();

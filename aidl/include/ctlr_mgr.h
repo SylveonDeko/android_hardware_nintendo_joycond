@@ -17,14 +17,28 @@ class ctlr_mgr {
     std::map<std::string, std::shared_ptr<epoll_subscriber>> subscribers;
     std::vector<std::unique_ptr<virt_ctlr>> paired_controllers;
     std::vector<std::unique_ptr<virt_ctlr>> stale_controllers;
+    std::map<std::string, std::string> pairs;
 
     std::shared_ptr<phys_ctlr> left;
     std::shared_ptr<phys_ctlr> right;
 
     void epoll_event_callback(int event_fd);
+    int insert_paired(std::unique_ptr<virt_ctlr> virt);
     void add_passthrough_ctlr(std::shared_ptr<phys_ctlr> phys);
     void add_combined_ctlr();
     void add_virt_procon_ctlr(std::shared_ptr<phys_ctlr> phys);
+
+    void load_pairs();
+    void save_pairs();
+    void remember_pair(const std::string &l, const std::string &r);
+    void forget_pair(const std::string &mac);
+    std::shared_ptr<phys_ctlr> find_phys(int fd);
+    std::shared_ptr<phys_ctlr> find_single(const std::string &mac);
+    bool pairing_mode();
+    void merge_pair(std::shared_ptr<phys_ctlr> l, std::shared_ptr<phys_ctlr> r);
+    void split_pair(std::shared_ptr<phys_ctlr> phys);
+    void handle_gestures(std::shared_ptr<phys_ctlr> phys);
+    void publish_state();
     void deliver_home_wakes();
 
     struct mapping &mMapping;

@@ -16,6 +16,7 @@
 
 package android.hardware.nintendo.joycond;
 
+import android.hardware.nintendo.joycond.ControllerInfo;
 import android.hardware.nintendo.joycond.KeyMap;
 
 @VintfStability
@@ -37,4 +38,8 @@ interface IJoycond {
     void setRsmouse(in boolean rsmouse);
 
     boolean getRsmouse();
+
+    void setPairingMode(in boolean enabled);
+
+    List<ControllerInfo> getControllers();
 }

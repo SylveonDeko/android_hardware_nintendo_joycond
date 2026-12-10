@@ -32,16 +32,30 @@
 #include <atomic>
 #include <map>
 #include <pthread.h>
+#include <string>
+#include <vector>
 
 #include <aidl/android/hardware/nintendo/joycond/BnJoycond.h>
 
+using aidl::android::hardware::nintendo::joycond::ControllerInfo;
 using aidl::android::hardware::nintendo::joycond::KeyMap;
+
+struct ctlr_info {
+    std::string mac;
+    int model;
+    int player;
+    bool serial;
+    bool connected;
+    std::string partner;
+};
 
 struct mapping {
     std::map<uint32_t, uint32_t> layout;
     bool combined;
     bool analog;
     bool rsmouse;
+    bool pairing_mode;
+    std::vector<ctlr_info> controllers;
 };
 
 namespace aidl::android::hardware::nintendo::joycond {
@@ -67,6 +81,11 @@ struct Joycond : public BnJoycond {
     ::ndk::ScopedAStatus setRsmouse(bool rsmouse) override;
 
     ::ndk::ScopedAStatus getRsmouse(bool *_aidl_return) override;
+
+    ::ndk::ScopedAStatus setPairingMode(bool enabled) override;
+
+    ::ndk::ScopedAStatus
+    getControllers(std::vector<ControllerInfo> *_aidl_return) override;
 
     struct mapping mMapping;
     pthread_mutex_t mapLock;

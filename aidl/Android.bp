@@ -29,6 +29,10 @@ aidl_interface {
             version: "1",
             imports: [],
         },
+        {
+            version: "2",
+            imports: [],
+        },
     ],
     frozen: true,
 }
@@ -57,14 +61,14 @@ cc_binary {
         "liblog",
         "libutils",
         "libevdev-c",
-        "android.hardware.nintendo.joycond-V1-ndk",
+        "android.hardware.nintendo.joycond-V2-ndk",
     ],
     cppflags: [
         "-std=c++17",
         "-Wno-error",
         "-fexceptions",
         "-O2",
-    ]
+    ],
 }
 
 filegroup {

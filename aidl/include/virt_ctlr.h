@@ -24,6 +24,12 @@ class virt_ctlr {
     virtual enum phys_ctlr::Model needs_model() = 0;
     virtual bool supports_hotplug() { return false; }
     virtual bool mac_belongs(const std::string &mac) const { return false; }
+    virtual std::vector<std::string> get_macs() {
+        std::vector<std::string> macs;
+        for (auto phys : get_phys_ctlrs())
+            macs.push_back(phys->get_mac_addr());
+        return macs;
+    }
 
     // Used to determine if this virtual controller should be removed from
     // paired controllers list

@@ -315,8 +315,6 @@ void phys_ctlr::handle_events() {
 enum phys_ctlr::PairingState phys_ctlr::get_pairing_state() const {
     enum phys_ctlr::PairingState state = PairingState::Pairing;
 
-    bool combined = GetBoolProperty(PROP_COMBINED, 1);
-
     if (libevdev_get_id_product(evdev) == 0x200e)
         return PairingState::Waiting;
 
@@ -333,14 +331,8 @@ enum phys_ctlr::PairingState phys_ctlr::get_pairing_state() const {
         state = PairingState::Virt_Procon;
         break;
     case Model::Left_Joycon:
-        state = PairingState::Waiting;
-        if (!combined)
-            state = PairingState::Horizontal;
-        break;
     case Model::Right_Joycon:
-        state = PairingState::Waiting;
-        if (!combined)
-            state = PairingState::Horizontal;
+        state = PairingState::Horizontal;
         break;
     default:
         break;

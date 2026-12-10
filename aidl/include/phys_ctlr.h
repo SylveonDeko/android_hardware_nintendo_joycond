@@ -56,6 +56,9 @@ class phys_ctlr {
     bool is_serial_ctlr() const { return is_serial; }
     bool take_home_wake();
     void send_home_press();
+    bool is_held(int code) const {
+        return libevdev_get_event_value(evdev, EV_KEY, code) != 0;
+    }
 };
 
 #endif
