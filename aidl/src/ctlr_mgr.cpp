@@ -62,6 +62,8 @@ void ctlr_mgr::epoll_event_callback(int event_fd) {
         if (ctlr->contains_fd(event_fd))
             ctlr->handle_events(event_fd);
     }
+
+    deliver_home_wakes();
 }
 
 void ctlr_mgr::add_passthrough_ctlr(std::shared_ptr<phys_ctlr> phys) {
@@ -248,6 +250,7 @@ void ctlr_mgr::add_ctlr(const std::string &devpath,
     // check if we're already ready to pair this contoller
     if (unpaired_controllers.count(devpath))
         epoll_event_callback(unpaired_controllers[devpath]->get_fd());
+    deliver_home_wakes();
 }
 
 void ctlr_mgr::remove_ctlr(const std::string &devpath) {
@@ -292,5 +295,18 @@ void ctlr_mgr::remove_ctlr(const std::string &devpath) {
         }
         if (found)
             break;
+    }
+}
+
+void ctlr_mgr::deliver_home_wakes() {
+    for (auto &virt : paired_controllers) {
+        if (!virt)
+            continue;
+        for (auto phys : virt->get_phys_ctlrs()) {
+            if (phys->take_home_wake()) {
+                ALOGI("Sending the HOME press that woke the console");
+                phys->send_home_press();
+            }
+        }
     }
 }

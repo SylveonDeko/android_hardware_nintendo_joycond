@@ -38,7 +38,7 @@ key 314   BUTTON_SELECT
 key 315   BUTTON_START
 
 # Home, screenshot buttons
-key 316   HOME
+key 316   HOME   WAKE
 key 309   MEDIA_PLAY_PAUSE
 
 # Sticks

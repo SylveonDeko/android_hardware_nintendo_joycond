@@ -25,6 +25,7 @@ class ctlr_mgr {
     void add_passthrough_ctlr(std::shared_ptr<phys_ctlr> phys);
     void add_combined_ctlr();
     void add_virt_procon_ctlr(std::shared_ptr<phys_ctlr> phys);
+    void deliver_home_wakes();
 
     struct mapping &mMapping;
     pthread_mutex_t &mapLock;

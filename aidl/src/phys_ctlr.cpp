@@ -147,7 +147,8 @@ void phys_ctlr::init_leds() {
 
 // public
 phys_ctlr::phys_ctlr(std::string const &devpath, std::string const &devname)
-    : devpath(devpath), devname(devname), evdev(nullptr), is_serial(false) {
+    : devpath(devpath), devname(devname), evdev(nullptr), is_serial(false),
+      home_wake(false) {
 
     int fd = open(devname.c_str(), O_RDWR | O_NONBLOCK);
     if (fd < 0) {
@@ -224,6 +225,10 @@ phys_ctlr::phys_ctlr(std::string const &devpath, std::string const &devname)
     std::ifstream funiq("/sys/" + devpath + "/uniq");
     std::getline(funiq, mac_addr);
     ALOGI("MAC: %s", mac_addr.c_str());
+
+    std::ifstream fwake("/sys/" + devpath + "/device/home_wake");
+    int woke = 0;
+    home_wake = (fwake >> woke) && woke;
 }
 
 phys_ctlr::~phys_ctlr() {
@@ -341,4 +346,23 @@ enum phys_ctlr::PairingState phys_ctlr::get_pairing_state() const {
         break;
     }
     return state;
+}
+
+bool phys_ctlr::take_home_wake() {
+    bool woke = home_wake;
+
+    home_wake = false;
+    return woke;
+}
+
+void phys_ctlr::send_home_press() {
+    struct input_event events[] = {
+        {.type = EV_KEY, .code = BTN_MODE, .value = 1},
+        {.type = EV_SYN, .code = SYN_REPORT, .value = 0},
+        {.type = EV_KEY, .code = BTN_MODE, .value = 0},
+        {.type = EV_SYN, .code = SYN_REPORT, .value = 0},
+    };
+
+    if (write(get_fd(), events, sizeof(events)) != sizeof(events))
+        ALOGE("Failed to send HOME press; %s", strerror(errno));
 }

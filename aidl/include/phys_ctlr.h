@@ -29,6 +29,7 @@ class phys_ctlr {
     std::fstream home_led;
     enum Model model;
     std::string mac_addr;
+    bool home_wake;
 
     std::optional<std::string> get_first_glob_path(std::string const &pattern);
     std::optional<std::string> get_led_path(std::string const &name);
@@ -53,6 +54,8 @@ class phys_ctlr {
     struct libevdev *get_evdev() { return evdev; }
     const std::string &get_mac_addr() { return mac_addr; }
     bool is_serial_ctlr() const { return is_serial; }
+    bool take_home_wake();
+    void send_home_press();
 };
 
 #endif
