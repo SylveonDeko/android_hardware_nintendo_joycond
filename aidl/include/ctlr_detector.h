@@ -14,6 +14,7 @@ class ctlr_detector {
     std::map<std::string, std::string> ctlr_mac_map;
 
     bool check_ctlr_attributes(std::string devpath);
+    void add_device(const std::string &devnode);
     void scan_removed_ctlrs();
     void epoll_event_callback(int event_fd);
 
