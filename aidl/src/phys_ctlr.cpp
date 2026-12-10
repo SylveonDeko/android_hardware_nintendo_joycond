@@ -5,6 +5,7 @@
 #include <fcntl.h>
 #include <glob.h>
 #include <iostream>
+#include <map>
 #include <string.h>
 #include <string>
 #include <sys/stat.h>
@@ -32,8 +33,17 @@ phys_ctlr::get_first_glob_path(std::string const &pattern) {
 }
 
 std::optional<std::string> phys_ctlr::get_led_path(std::string const &name) {
-    return get_first_glob_path(std::string("/sys/") + devpath +
-                               "/device/leds/*" + name);
+    static const std::map<std::string, std::string> functions = {
+        {"player1", "player-1"}, {"player2", "player-2"},
+        {"player3", "player-3"}, {"player4", "player-4"},
+        {"home", "player-5"},
+    };
+    std::string dir = std::string("/sys/") + devpath + "/device/leds/*";
+
+    auto path = get_first_glob_path(dir + name);
+    if (!path.has_value() && functions.count(name))
+        path = get_first_glob_path(dir + functions.at(name));
+    return path;
 }
 
 void phys_ctlr::init_leds() {
